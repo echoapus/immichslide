@@ -1,0 +1,32 @@
+# Generates ImmichSlide.xcodeproj: run `xcodegen generate` on a Mac.
+name: ImmichSlide
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    tvOS: "26.0"
+packages:
+  SlideCore:
+    path: SlideCore
+targets:
+  ImmichSlide:
+    type: application
+    platform: tvOS
+    sources: [App]
+    dependencies:
+      - package: SlideCore
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "3"
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ImmichSlide
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ImmichSlide
+        CFBundleDevelopmentRegion: zh-Hant
+        UILaunchScreen: {}
+        # The server is user-entered and usually plain HTTP over Tailscale (RFP section 3).
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: 用於連線至您的 Immich 伺服器。

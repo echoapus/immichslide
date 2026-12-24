@@ -1,0 +1,6 @@
+.build/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+App/Info.plist
+.DS_Store
