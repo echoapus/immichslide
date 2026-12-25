@@ -19,8 +19,28 @@ jobs:
         run: |
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
-      - name: Build tvOS app (unsigned)
-        if: ${{ !cancelled() }}
+      - name: Launch in the Apple TV simulator
         run: |
-          xcodebuild build -project ImmichSlide.xcodeproj -scheme ImmichSlide \
-            -destination 'generic/platform=tvOS' CODE_SIGNING_ALLOWED=NO
+          xcodebuild build -quiet -project ImmichSlide.xcodeproj -scheme ImmichSlide \
+            -destination 'generic/platform=tvOS Simulator' -derivedDataPath build
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("tvOS-26")) | .value[]][0].udid')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Debug-appletvsimulator/ImmichSlide.app
+          xcrun simctl launch "$id" com.example.ImmichSlide
+          sleep 20
+          xcrun simctl io "$id" screenshot screenshot.png
+          xcrun simctl spawn "$id" launchctl list | grep com.example.ImmichSlide
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild build -project ImmichSlide.xcodeproj -scheme ImmichSlide -configuration Release \
+            -destination 'generic/platform=tvOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Release-appletvos/ImmichSlide.app Payload/
+          zip -qry ImmichSlide-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ImmichSlide
+          path: |
+            ImmichSlide-unsigned.ipa
+            screenshot.png
